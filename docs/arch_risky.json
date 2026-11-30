@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "name": "legacy-monolith",
+    "compartments": ["root-everything"]
+  },
+  "network": {
+    "vcns": [
+      {
+        "name": "legacy-vcn",
+        "security_lists": [
+          {"name": "wide-open", "ingress": [
+            {"source": "0.0.0.0/0", "ports": [22, 3389, 80, 443]},
+            {"source": "10.0.0.0/16", "ports": [1521]}
+          ]}
+        ],
+        "nsgs": []
+      }
+    ],
+    "load_balancers": [
+      {"name": "legacy-lb", "health_check": {"enabled": false}, "shape_mbps": 100, "peak_mbps": 96}
+    ]
+  },
+  "compute": {
+    "tiers": [
+      {"name": "legacy-app", "instance_count": 1, "critical": true, "autoscaling": false, "variable_load": true}
+    ],
+    "instances": [
+      {"name": "appserver", "public_ip": true, "subnet_tier": "private", "availability_domain": "AD-1",
+       "avg_cpu_utilization": 6, "boot_volume_backup": false, "state": "running", "attached_volumes": 2},
+      {"name": "old-test", "public_ip": false, "subnet_tier": "public", "availability_domain": "AD-1",
+       "avg_cpu_utilization": 1, "boot_volume_backup": false, "state": "stopped", "attached_volumes": 3}
+    ]
+  },
+  "storage": {
+    "block_volumes": [
+      {"name": "orphan-vol", "attached": false}
+    ],
+    "buckets": [
+      {"name": "backups-public", "public": true}
+    ],
+    "snapshots": [
+      {"name": "snap-2023", "age_days": 400}
+    ]
+  },
+  "database": {
+    "db_systems": [
+      {"name": "legacy-db", "public_endpoint": true, "backup_enabled": false,
+       "storage_performance": "low", "environment": "production", "memory_gb": 16}
+    ]
+  },
+  "governance": {
+    "iam_policies": [
+      {"name": "godmode", "statements": ["Allow group contractors to manage all-resources in tenancy"]}
+    ],
+    "budgets": [],
+    "alarms": [],
+    "notification_topics": []
+  }
+}
