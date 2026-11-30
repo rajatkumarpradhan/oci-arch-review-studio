@@ -17,8 +17,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Demo - risky architecture fails the gate
         run: |
-          python -m arch_review review examples/arch_risky.json
-          test $? -eq 2
+          code=0
+          python -m arch_review review examples/arch_risky.json || code=$?
+          test "$code" -eq 2
       - name: Demo - clean architecture exits 0 and writes reports
         run: |
           python -m arch_review review examples/arch_clean.json --html /tmp/report.html --json /tmp/report.json
