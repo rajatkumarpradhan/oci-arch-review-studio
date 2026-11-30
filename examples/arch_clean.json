@@ -1,0 +1,66 @@
+{
+  "metadata": {
+    "name": "prd-webapp-clean",
+    "owner": "platform-team",
+    "compartments": ["prd", "dev"]
+  },
+  "network": {
+    "vcns": [
+      {
+        "name": "prd-vcn",
+        "security_lists": [
+          {"name": "prd-sl-private", "ingress": [{"source": "10.0.0.0/16", "ports": [443]}]}
+        ],
+        "nsgs": [
+          {"name": "prd-nsg-web", "rules": 4}
+        ]
+      }
+    ],
+    "load_balancers": [
+      {"name": "prd-lb-web", "health_check": {"enabled": true}, "shape_mbps": 400, "peak_mbps": 120}
+    ]
+  },
+  "compute": {
+    "tiers": [
+      {"name": "prd-web", "instance_count": 3, "critical": true, "autoscaling": true, "variable_load": true}
+    ],
+    "instances": [
+      {"name": "prd-web-1", "public_ip": false, "subnet_tier": "private", "availability_domain": "AD-1",
+       "avg_cpu_utilization": 42, "boot_volume_backup": true, "state": "running", "attached_volumes": 1, "tags": {"cost-center": "web"}},
+      {"name": "prd-web-2", "public_ip": false, "subnet_tier": "private", "availability_domain": "AD-2",
+       "avg_cpu_utilization": 39, "boot_volume_backup": true, "state": "running", "attached_volumes": 1, "tags": {"cost-center": "web"}}
+    ]
+  },
+  "storage": {
+    "block_volumes": [
+      {"name": "prd-vol-1", "attached": true}
+    ],
+    "buckets": [
+      {"name": "prd-assets", "public": false, "encryption": "oracle-managed", "tags": {"cost-center": "web"}}
+    ],
+    "snapshots": [
+      {"name": "prd-snap-weekly", "age_days": 7}
+    ]
+  },
+  "database": {
+    "db_systems": [
+      {"name": "prd-db", "public_endpoint": false, "backup_enabled": true,
+       "storage_performance": "balanced", "environment": "production", "memory_gb": 64,
+       "tags": {"cost-center": "web"}}
+    ]
+  },
+  "governance": {
+    "iam_policies": [
+      {"name": "prd-web-policy", "statements": ["Allow group prd-web-admins to manage instance-family in compartment prd"]}
+    ],
+    "budgets": [
+      {"name": "prd-budget", "amount_usd": 500, "alert_rule": true}
+    ],
+    "alarms": [
+      {"name": "prd-cpu-alarm", "metric": "CpuUtilization"}
+    ],
+    "notification_topics": [
+      {"name": "prd-ops-topic"}
+    ]
+  }
+}
