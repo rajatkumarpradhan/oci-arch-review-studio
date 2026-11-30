@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Demo - risky architecture fails the gate
+        run: |
+          python -m arch_review review examples/arch_risky.json
+          test $? -eq 2
+      - name: Demo - clean architecture exits 0 and writes reports
+        run: |
+          python -m arch_review review examples/arch_clean.json --html /tmp/report.html --json /tmp/report.json
+          grep -q "DOCTYPE html" /tmp/report.html
+          python -c "import json; d=json.load(open('/tmp/report.json')); assert 'scores' in d"
